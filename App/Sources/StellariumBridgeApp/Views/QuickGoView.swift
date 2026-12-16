@@ -37,7 +37,7 @@ public struct QuickGoView: View {
             actionButtons
         }
         .padding(16)
-        .frame(width: 490)
+        .frame(width: 530)
         .onExitCommand {
             if model.isNavigating {
                 model.cancelCurrentNavigation()
@@ -118,6 +118,40 @@ public struct QuickGoView: View {
                             .font(.caption.monospaced())
                             .textSelection(.enabled)
                     }
+                    GridRow {
+                        Text("URI:").font(.caption.bold()).foregroundStyle(.secondary)
+                        if let uri = model.canonicalURIForResolved {
+                            HStack(alignment: .center, spacing: 6) {
+                                Button {
+                                    model.openCanonicalURI(uri)
+                                } label: {
+                                    Text(uri)
+                                        .font(.caption.monospaced())
+                                        .multilineTextAlignment(.leading)
+                                        .lineLimit(2)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                .buttonStyle(.link)
+                                .help("Click to open \(uri)")
+                                .accessibilityLabel("Open stellarium URI")
+                                .contextMenu {
+                                    Button("Open URI") { model.openCanonicalURI(uri) }
+                                    Button("Copy URI") { model.copyURI(uri) }
+                                }
+
+                                Button("Copy") {
+                                    model.copyURI(uri)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.mini)
+                                .accessibilityLabel("Copy stellarium URI")
+                            }
+                        } else {
+                            Text("No v1 stellarium:// URI for \(cand.coordinate.frame.displayName)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
 
                 ForEach(cand.warnings, id: \.self) { w in
@@ -139,20 +173,46 @@ public struct QuickGoView: View {
                     .font(.caption.bold())
                     .foregroundStyle(.orange)
                 ForEach(Array(model.ambiguousCandidates.enumerated()), id: \.offset) { _, cand in
-                    Button {
-                        model.selectCandidateAndGo(cand)
-                    } label: {
-                        HStack {
-                            Text(cand.label)
-                                .font(.caption.bold())
-                            Spacer()
-                            Text(cand.coordinate.formattedSexagesimalPair())
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Button {
+                            model.selectCandidateAndGo(cand)
+                        } label: {
+                            HStack {
+                                Text(cand.label)
+                                    .font(.caption.bold())
+                                Spacer()
+                                Text(cand.coordinate.formattedSexagesimalPair())
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
+                        .buttonStyle(.bordered)
+
+                        if let uri = model.canonicalURI(for: cand) {
+                            HStack(spacing: 6) {
+                                Button {
+                                    model.openCanonicalURI(uri)
+                                } label: {
+                                    Text(uri)
+                                        .font(.caption2.monospaced())
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
+                                .buttonStyle(.link)
+                                .help("Click to open \(uri)")
+
+                                Spacer(minLength: 4)
+
+                                Button("Copy") {
+                                    model.copyURI(uri)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.mini)
+                            }
+                            .padding(.horizontal, 4)
+                        }
                     }
-                    .buttonStyle(.bordered)
                 }
             }
             .padding(10)

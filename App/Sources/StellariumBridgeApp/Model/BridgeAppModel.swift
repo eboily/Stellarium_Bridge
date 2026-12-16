@@ -61,6 +61,7 @@ public final class BridgeAppModel: ObservableObject {
     public let launchAtLogin: LaunchAtLoginService
 
     private let transport: HTTPTransport
+    private let urlOpener: @MainActor (URL) -> Bool
     private let coordinateParser = CoordinateParser()
     private let uriParser = StellariumURIParser()
     private let uriSerializer = StellariumURISerializer()
@@ -104,7 +105,8 @@ public final class BridgeAppModel: ObservableObject {
         launcher: StellariumLaunching = WorkspaceStellariumLauncher(),
         transport: HTTPTransport = URLSessionHTTPTransport(),
         hotKeyService: CarbonHotKeyService = CarbonHotKeyService(),
-        launchAtLogin: LaunchAtLoginService = LaunchAtLoginService()
+        launchAtLogin: LaunchAtLoginService = LaunchAtLoginService(),
+        urlOpener: @escaping @MainActor (URL) -> Bool = { NSWorkspace.shared.open($0) }
     ) {
         self.preferences = preferences
         self.history = history
@@ -114,6 +116,7 @@ public final class BridgeAppModel: ObservableObject {
         self.transport = transport
         self.hotKeyService = hotKeyService
         self.launchAtLogin = launchAtLogin
+        self.urlOpener = urlOpener
     }
 
     // MARK: - Lifecycle & Hotkey
@@ -174,20 +177,23 @@ public final class BridgeAppModel: ObservableObject {
         }
     }
 
-    public var canonicalURIForResolved: String? {
-        guard let cand = resolvedCandidate else { return nil }
-        let targetCoord: EquatorialCoordinate
-        if cand.coordinate.frame == .icrs || cand.coordinate.frame == .fk5J2000 {
-            targetCoord = cand.coordinate
-        } else if let transformed = try? frameTransformer.transform(cand.coordinate, to: .fk5J2000) {
-            targetCoord = transformed
-        } else {
-            targetCoord = cand.coordinate
+    public func effectiveFOVDegrees() -> Double? {
+        parsedFOVOverride() ?? (preferences.applyDefaultFOV ? preferences.defaultFOVDegrees : nil)
+    }
+
+    public func canonicalURI(for candidate: ParseCandidate) -> String? {
+        let frame = candidate.coordinate.frame
+        guard frame == .icrs || frame == .fk5J2000 else {
+            return nil
         }
         return uriSerializer.serializeGoto(
-            coordinate: targetCoord,
-            fovDegrees: parsedFOVOverride()
+            coordinate: candidate.coordinate,
+            fovDegrees: effectiveFOVDegrees()
         )
+    }
+
+    public var canonicalURIForResolved: String? {
+        resolvedCandidate.flatMap { canonicalURI(for: $0) }
     }
 
     // MARK: - User Actions
@@ -249,8 +255,22 @@ public final class BridgeAppModel: ObservableObject {
 
     public func copyCanonicalURI() {
         guard let uri = canonicalURIForResolved else { return }
-        clipboard.writeString(uri)
+        copyURI(uri)
+    }
+
+    public func copyURI(_ uriString: String) {
+        clipboard.writeString(uriString)
         statusMessage = "Copied canonical stellarium:// URI."
+    }
+
+    public func openCanonicalURI(_ uriString: String) {
+        guard let url = URL(string: uriString) else {
+            statusMessage = "Invalid stellarium:// URI."
+            return
+        }
+        if !urlOpener(url) {
+            handleIncomingURL(url)
+        }
     }
 
     public func loadHistoryEntry(_ entry: HistoryEntry) {

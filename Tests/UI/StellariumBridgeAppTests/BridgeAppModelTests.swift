@@ -67,6 +67,7 @@ private final class AppMockTransport: HTTPTransport, @unchecked Sendable {
 final class BridgeAppModelTests: XCTestCase {
     private func makeModel(
         clipboardText: String? = nil,
+        urlOpener: @escaping @MainActor (URL) -> Bool = { _ in true },
         transportHandler: @escaping @Sendable (HTTPRequest) -> HTTPResponse = { req in
             if req.url.path == "/api/main/status" {
                 return HTTPResponse(statusCode: 200, body: Data("{\"view\":{\"fov\":60}}".utf8))
@@ -93,7 +94,8 @@ final class BridgeAppModelTests: XCTestCase {
             credentials: creds,
             clipboard: clipboard,
             launcher: launcher,
-            transport: transport
+            transport: transport,
+            urlOpener: urlOpener
         )
         return (model, clipboard, launcher, transport, defaults)
     }
@@ -232,5 +234,70 @@ final class BridgeAppModelTests: XCTestCase {
         // showWelcomeOnStartup defaults to true
         let (model, _, _, _, _) = makeModel()
         XCTAssertTrue(model.preferences.showWelcomeOnStartup)
+    }
+
+    func testQuickGoLiveURIUpdateCopyOpenAndUnsupportedFrame() async throws {
+        @MainActor final class URLOpenerSpy {
+            var openedURLs: [URL] = []
+            var shouldFailSystemOpen = false
+        }
+        let spy = URLOpenerSpy()
+        let (model, clipboard, _, transport, _) = makeModel(urlOpener: { url in
+            spy.openedURLs.append(url)
+            return !spy.shouldFailSystemOpen
+        })
+
+        // Live URI updates on input and FOV changes
+        model.inputText = "23h20m48.3s +61°12′06″"
+        XCTAssertEqual(
+            model.canonicalURIForResolved,
+            "stellarium://goto?ra=350.20125&dec=61.20166667&frame=j2000"
+        )
+
+        model.fovOverrideText = "2"
+        XCTAssertEqual(
+            model.canonicalURIForResolved,
+            "stellarium://goto?ra=350.20125&dec=61.20166667&frame=j2000&fov=2"
+        )
+
+        // Default FOV preference used when override is empty
+        model.fovOverrideText = ""
+        model.preferences.applyDefaultFOV = true
+        model.preferences.defaultFOVDegrees = 3.5
+        XCTAssertEqual(
+            model.canonicalURIForResolved,
+            "stellarium://goto?ra=350.20125&dec=61.20166667&frame=j2000&fov=3.5"
+        )
+        model.preferences.applyDefaultFOV = false
+
+        // Copy URI writes to clipboard
+        let uri = try XCTUnwrap(model.canonicalURIForResolved)
+        model.copyURI(uri)
+        XCTAssertEqual(clipboard.content, uri)
+
+        // Click-to-open calls system urlOpener first
+        model.openCanonicalURI(uri)
+        XCTAssertEqual(spy.openedURLs.map(\.absoluteString), [uri])
+
+        // If system urlOpener returns false (e.g. unregistered in dev run), falls back to handleIncomingURL
+        spy.shouldFailSystemOpen = true
+        model.openCanonicalURI(uri)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertTrue(transport.recordedPaths.contains("/api/main/focus"))
+
+        // Ambiguous input yields distinct URIs for each candidate
+        model.inputText = "12.5, 45.3"
+        XCTAssertNil(model.canonicalURIForResolved)
+        XCTAssertEqual(model.ambiguousCandidates.count, 2)
+        let candURIs = model.ambiguousCandidates.compactMap { model.canonicalURI(for: $0) }
+        XCTAssertEqual(candURIs, [
+            "stellarium://goto?ra=12.5&dec=45.3&frame=j2000",
+            "stellarium://goto?ra=187.5&dec=45.3&frame=j2000"
+        ])
+
+        // Unsupported v1 URI frame (B1950) yields nil instead of an invalid link
+        model.inputText = "B1950 23 20 48.3 +61 12 06"
+        XCTAssertNotNil(model.resolvedCandidate)
+        XCTAssertNil(model.canonicalURIForResolved)
     }
 }
