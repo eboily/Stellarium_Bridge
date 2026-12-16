@@ -1,0 +1,159 @@
+{
+  "description": "Mandatory coordinate parsing acceptance vectors from Implementation_Prompt.md Section 5.1",
+  "toleranceDegrees": 1e-10,
+  "vectors": [
+    {
+      "id": "decimal_degrees",
+      "format": "decimal_degrees",
+      "input": "350.20125, 61.201667",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "explicit_degrees",
+      "format": "explicit_degrees",
+      "input": "350.20125° +61.201667°",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "hms_dms_letters",
+      "format": "hms_dms_letters",
+      "input": "23h20m48.3s +61d12m06s",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "hms_dms_symbols",
+      "format": "hms_dms_symbols",
+      "input": "23h20m48.3s +61°12′06″",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "colon_separated",
+      "format": "colon_separated",
+      "input": "23:20:48.3 +61:12:06",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "simbad",
+      "format": "simbad",
+      "input": "23 20 48.3 +61 12 06",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "slash_separated",
+      "format": "slash_separated",
+      "input": "23h20m48.3s / +61°12′06″",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "decimal_hours",
+      "format": "decimal_hours",
+      "input": "23.34675h +61.201667°",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "decimal_minutes",
+      "format": "decimal_minutes",
+      "input": "23h 20.805m +61° 12.1′",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "named_fields",
+      "format": "named_fields",
+      "input": "RA=350.20125 DEC=61.201667",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "json",
+      "format": "json",
+      "input": "{\"ra\":350.20125,\"dec\":61.201667}",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "csv_escaped_json",
+      "format": "csv_escaped_json",
+      "input": "\"{\"\"ra\"\":350.20125,\"\"dec\"\":61.201667}\"",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "fits_wcs_crval_pair",
+      "format": "fits_wcs",
+      "input": "CRVAL1 = 350.20125\nCRVAL2 = 61.201667",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "free_text",
+      "format": "free_text",
+      "input": "Located at RA 23h20m48.3s and Dec +61°12′06″",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "mixed_symbols_omitted_seconds",
+      "format": "hms_dms_symbols",
+      "input": "02h 20m 30s, +57◦ 08’",
+      "expectedRADeg": 35.125,
+      "expectedDecDeg": 57.1333333333333,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "inline_frame_j2000",
+      "format": "hms_dms_symbols",
+      "input": "23h20m48.3s +61°12′06″ (J2000)",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.2016666666667,
+      "expectedFrame": "j2000",
+      "frameIsAssumed": false
+    },
+    {
+      "id": "inline_frame_icrs",
+      "format": "decimal_degrees",
+      "input": "ICRS 350.20125 +61.201667",
+      "expectedRADeg": 350.20125,
+      "expectedDecDeg": 61.201667,
+      "expectedFrame": "icrs",
+      "frameIsAssumed": false
+    }
+  ]
+}

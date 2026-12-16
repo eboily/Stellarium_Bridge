@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+dist/
+*.zip
+*.dmg
+*.icns
+AppIcon.iconset/
+.env

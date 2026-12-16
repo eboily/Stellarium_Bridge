@@ -1,0 +1,186 @@
+{
+  "metadata": {
+    "source": "Analytical IAU 2006 / SOFA iauBi00 closed-form bias matrix (Astropy/ERFA unavailable in build environment)",
+    "model": "IAU 2006 / SOFA iauBi00 frame bias: R_x(-eta0) * R_y(xi0) * R_z(da0)",
+    "constantsArcsec": {
+      "da0": -0.0146,
+      "xi0": -0.016617,
+      "eta0": -0.0068192
+    },
+    "toleranceArcsec": 0.0001,
+    "generatorScript": "scripts/generate_astropy_oracle.py"
+  },
+  "icrsToFk5J2000": [
+    {
+      "id": "vernal_equinox",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 0.0,
+      "inputDecDeg": 0.0,
+      "expectedRADeg": 4.055555402954203e-06,
+      "expectedDecDeg": -4.615833467411667e-06,
+      "inputVector": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "expectedVector": [
+        0.9999999999999942,
+        7.078279477859593e-08,
+        -8.056149173007988e-08
+      ]
+    },
+    {
+      "id": "north_celestial_pole",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 0.0,
+      "inputDecDeg": 90.0,
+      "expectedRADeg": 22.31201656765632,
+      "expectedDecDeg": 89.99999501061174,
+      "inputVector": [
+        6.123233995736766e-17,
+        0.0,
+        1.0
+      ],
+      "expectedVector": [
+        8.056148945120384e-08,
+        3.306041454222137e-08,
+        0.9999999999999962
+      ]
+    },
+    {
+      "id": "south_celestial_pole",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 180.0,
+      "inputDecDeg": -90.0,
+      "expectedRADeg": 202.31201656765631,
+      "expectedDecDeg": -89.99999501061174,
+      "inputVector": [
+        -6.123233995736766e-17,
+        7.498798913309288e-33,
+        -1.0
+      ],
+      "expectedVector": [
+        -8.056148945120384e-08,
+        -3.306041454222137e-08,
+        -0.9999999999999962
+      ]
+    },
+    {
+      "id": "galactic_center_approx",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 266.416837,
+      "inputDecDeg": -29.00781,
+      "expectedRADeg": 266.4168385667803,
+      "expectedDecDeg": -29.007807821004118,
+      "inputVector": [
+        -0.054657183294400204,
+        -0.8728439820312927,
+        -0.48492883534192815
+      ],
+      "expectedVector": [
+        -0.05465716057865033,
+        -0.8728440019320265,
+        -0.4849288020820832
+      ]
+    },
+    {
+      "id": "bubble_nebula_ngc7635",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 350.20125,
+      "inputDecDeg": 61.20166666666667,
+      "expectedRADeg": 350.2012588801259,
+      "expectedDecDeg": 61.20166244054451,
+      "inputVector": [
+        0.47470054535184436,
+        -0.08198435645166939,
+        0.8763206933194418
+      ],
+      "expectedVector": [
+        0.47470062175262395,
+        -0.08198429387951248,
+        0.8763206577872908
+      ]
+    },
+    {
+      "id": "m31_andromeda",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 10.684708333333333,
+      "inputDecDeg": 41.26875,
+      "expectedRADeg": 10.684713271345254,
+      "expectedDecDeg": 41.2687451129974,
+      "inputVector": [
+        0.7385925760378,
+        0.1393543655740195,
+        0.6595918187919776
+      ],
+      "expectedVector": [
+        0.7385926193116034,
+        0.13935443966004474,
+        0.6595917546827431
+      ]
+    },
+    {
+      "id": "polaris",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 37.95456067,
+      "inputDecDeg": 89.26410897,
+      "expectedRADeg": 37.954459987148226,
+      "expectedDecDeg": 89.26410416540448,
+      "inputVector": [
+        0.010126980048796821,
+        0.007899138193663965,
+        0.9999175205440141
+      ],
+      "expectedVector": [
+        0.010127060044518386,
+        0.007899171968167628,
+        0.9999175194670169
+      ]
+    },
+    {
+      "id": "orion_m42",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 83.82208333333332,
+      "inputDecDeg": -5.391111111111111,
+      "expectedRADeg": 83.82208780272389,
+      "expectedDecDeg": -5.39111349107067,
+      "inputVector": [
+        0.10714014070480768,
+        0.9897947577045363,
+        -0.093953860327143
+      ],
+      "expectedVector": [
+        0.1071400630753023,
+        0.9897947621820582,
+        -0.09395390168153155
+      ]
+    },
+    {
+      "id": "southern_cross_acrux",
+      "inputFrame": "icrs",
+      "outputFrame": "j2000",
+      "inputRADeg": 186.64956333333333,
+      "inputDecDeg": -63.099093333333336,
+      "expectedRADeg": 186.64957004383157,
+      "expectedDecDeg": -63.09908852920659,
+      "inputVector": [
+        -0.44940518379043953,
+        -0.05239195279093107,
+        -0.8917903700225934
+      ],
+      "expectedVector": [
+        -0.4494052519259484,
+        -0.052392014084045126,
+        -0.8917903320857388
+      ]
+    }
+  ]
+}

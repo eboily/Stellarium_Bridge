@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": "1",
+  "status": "Draft / Proposed",
+  "description": "Machine-readable conformance test vectors for the Stellarium URI integration protocol (stellarium:// and bridge-specific stellarium-bridge://).",
+  "validVectors": [
+    {
+      "id": "goto_minimal_numeric",
+      "uri": "stellarium://goto?ra=350.20125&dec=61.201667",
+      "canonicalURI": "stellarium://goto?ra=350.20125&dec=61.201667&frame=j2000",
+      "command": "goto",
+      "scheme": "stellarium",
+      "version": 1,
+      "raDegrees": 350.20125,
+      "decDegrees": 61.201667,
+      "frame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "goto_explicit_frame_fov",
+      "uri": "stellarium://goto?ra=350.20125&dec=61.201667&frame=j2000&fov=2",
+      "canonicalURI": "stellarium://goto?ra=350.20125&dec=61.201667&frame=j2000&fov=2",
+      "command": "goto",
+      "scheme": "stellarium",
+      "version": 1,
+      "raDegrees": 350.20125,
+      "decDegrees": 61.201667,
+      "frame": "j2000",
+      "frameIsAssumed": false,
+      "fovDegrees": 2.0
+    },
+    {
+      "id": "goto_icrs_with_label_and_version",
+      "uri": "STELLARIUM://GOTO?v=1&ra=350.20125&dec=+61.201667&frame=ICRS&fov=1.5&name=Bubble%20Nebula",
+      "canonicalURI": "stellarium://goto?ra=350.20125&dec=61.201667&frame=icrs&fov=1.5&name=Bubble%20Nebula&v=1",
+      "command": "goto",
+      "scheme": "stellarium",
+      "version": 1,
+      "raDegrees": 350.20125,
+      "decDegrees": 61.201667,
+      "frame": "icrs",
+      "frameIsAssumed": false,
+      "fovDegrees": 1.5,
+      "label": "Bubble Nebula"
+    },
+    {
+      "id": "goto_encoded_coords_with_literal_plus",
+      "uri": "stellarium://goto?coords=23%3A20%3A48.3%20%2B61%3A12%3A06",
+      "canonicalURI": "stellarium://goto?ra=350.20125&dec=61.20166667&frame=j2000",
+      "command": "goto",
+      "scheme": "stellarium",
+      "version": 1,
+      "raDegrees": 350.20125,
+      "decDegrees": 61.2016666666667,
+      "frame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "goto_negative_dec_south_pole",
+      "uri": "stellarium://goto?ra=0&dec=-90",
+      "canonicalURI": "stellarium://goto?ra=0&dec=-90&frame=j2000",
+      "command": "goto",
+      "scheme": "stellarium",
+      "version": 1,
+      "raDegrees": 0.0,
+      "decDegrees": -90.0,
+      "frame": "j2000",
+      "frameIsAssumed": true
+    },
+    {
+      "id": "object_m31_path",
+      "uri": "stellarium://object/M31",
+      "canonicalURI": "stellarium://object/M31",
+      "command": "object",
+      "scheme": "stellarium",
+      "version": 1,
+      "objectName": "M31",
+      "focusMode": "center"
+    },
+    {
+      "id": "object_ngc7635_zoom",
+      "uri": "stellarium://object/NGC7635?mode=zoom&fov=0.8",
+      "canonicalURI": "stellarium://object/NGC7635?mode=zoom&fov=0.8",
+      "command": "object",
+      "scheme": "stellarium",
+      "version": 1,
+      "objectName": "NGC7635",
+      "focusMode": "zoom",
+      "fovDegrees": 0.8
+    },
+    {
+      "id": "object_comet_percent_encoded_slash",
+      "uri": "stellarium://object/C%2F2023%20A3",
+      "canonicalURI": "stellarium://object/C%2F2023%20A3",
+      "command": "object",
+      "scheme": "stellarium",
+      "version": 1,
+      "objectName": "C/2023 A3",
+      "focusMode": "center"
+    },
+    {
+      "id": "object_pulsar_percent_encoded_plus",
+      "uri": "stellarium://object/PSR%20B1919%2B21",
+      "canonicalURI": "stellarium://object/PSR%20B1919%2B21",
+      "command": "object",
+      "scheme": "stellarium",
+      "version": 1,
+      "objectName": "PSR B1919+21",
+      "focusMode": "center"
+    },
+    {
+      "id": "object_query_form",
+      "uri": "stellarium://object?name=1P%2FHalley",
+      "canonicalURI": "stellarium://object/1P%2FHalley",
+      "command": "object",
+      "scheme": "stellarium",
+      "version": 1,
+      "objectName": "1P/Halley",
+      "focusMode": "center"
+    },
+    {
+      "id": "launch_basic",
+      "uri": "stellarium://launch",
+      "canonicalURI": "stellarium://launch",
+      "command": "launch",
+      "scheme": "stellarium",
+      "version": 1
+    },
+    {
+      "id": "time_utc_iso8601",
+      "uri": "stellarium://time?utc=2026-12-16T22%3A00%3A00Z",
+      "canonicalURI": "stellarium://time?utc=2026-12-16T22%3A00%3A00Z",
+      "command": "time",
+      "scheme": "stellarium",
+      "version": 1,
+      "utcTimestamp": "2026-12-16T22:00:00Z"
+    },
+    {
+      "id": "location_wgs84_east_positive",
+      "uri": "stellarium://location?lat=45.5&lon=-73.6&alt=42&name=Montreal",
+      "canonicalURI": "stellarium://location?lat=45.5&lon=-73.6&alt=42&name=Montreal",
+      "command": "location",
+      "scheme": "stellarium",
+      "version": 1,
+      "latitude": 45.5,
+      "longitude": -73.6,
+      "altitudeMeters": 42.0,
+      "locationName": "Montreal"
+    },
+    {
+      "id": "paste_bridge_scheme",
+      "uri": "stellarium-bridge://paste",
+      "canonicalURI": "stellarium-bridge://paste",
+      "command": "paste",
+      "scheme": "stellarium-bridge",
+      "version": 1
+    }
+  ],
+  "invalidVectors": [
+    {
+      "id": "invalid_scheme",
+      "uri": "http://goto?ra=10&dec=20",
+      "expectedErrorCode": "unsupported_scheme"
+    },
+    {
+      "id": "invalid_command",
+      "uri": "stellarium://shell?cmd=whoami",
+      "expectedErrorCode": "unsupported_command"
+    },
+    {
+      "id": "invalid_userinfo_in_authority",
+      "uri": "stellarium://user:pass@goto?ra=10&dec=20",
+      "expectedErrorCode": "unexpected_authority_component"
+    },
+    {
+      "id": "invalid_port_in_authority",
+      "uri": "stellarium://goto:8090?ra=10&dec=20",
+      "expectedErrorCode": "unexpected_authority_component"
+    },
+    {
+      "id": "invalid_fragment",
+      "uri": "stellarium://goto?ra=10&dec=20#section",
+      "expectedErrorCode": "unexpected_fragment"
+    },
+    {
+      "id": "invalid_malformed_percent_encoding",
+      "uri": "stellarium://object/M3%G",
+      "expectedErrorCode": "malformed_percent_encoding"
+    },
+    {
+      "id": "invalid_double_encoded_coords",
+      "uri": "stellarium://goto?coords=23%253A20%253A48.3%2520%252B61%253A12%253A06",
+      "expectedErrorCode": "invalid_parameter_value"
+    },
+    {
+      "id": "invalid_plus_not_space_in_coords",
+      "uri": "stellarium://goto?coords=23%3A20%3A48.3+%2B61%3A12%3A06",
+      "expectedErrorCode": "invalid_parameter_value"
+    },
+    {
+      "id": "invalid_duplicate_parameter",
+      "uri": "stellarium://goto?ra=10&ra=20&dec=30",
+      "expectedErrorCode": "duplicate_parameter"
+    },
+    {
+      "id": "invalid_conflicting_coords_and_ra_dec",
+      "uri": "stellarium://goto?ra=10&dec=20&coords=10%2020",
+      "expectedErrorCode": "conflicting_parameters"
+    },
+    {
+      "id": "invalid_missing_dec",
+      "uri": "stellarium://goto?ra=10",
+      "expectedErrorCode": "missing_required_parameter"
+    },
+    {
+      "id": "invalid_ra_out_of_range_negative",
+      "uri": "stellarium://goto?ra=-1&dec=20",
+      "expectedErrorCode": "value_out_of_range"
+    },
+    {
+      "id": "invalid_ra_out_of_range_high",
+      "uri": "stellarium://goto?ra=360&dec=20",
+      "expectedErrorCode": "value_out_of_range"
+    },
+    {
+      "id": "invalid_dec_out_of_range",
+      "uri": "stellarium://goto?ra=10&dec=90.001",
+      "expectedErrorCode": "value_out_of_range"
+    },
+    {
+      "id": "invalid_fov_zero",
+      "uri": "stellarium://goto?ra=10&dec=20&fov=0",
+      "expectedErrorCode": "value_out_of_range"
+    },
+    {
+      "id": "invalid_unsupported_version",
+      "uri": "stellarium://goto?v=2&ra=10&dec=20",
+      "expectedErrorCode": "unsupported_version"
+    },
+    {
+      "id": "invalid_unknown_parameter",
+      "uri": "stellarium://goto?ra=10&dec=20&host=evil.example",
+      "expectedErrorCode": "unsupported_parameter"
+    },
+    {
+      "id": "invalid_non_utc_time",
+      "uri": "stellarium://time?utc=2026-12-16T22%3A00%3A00",
+      "expectedErrorCode": "invalid_parameter_value"
+    },
+    {
+      "id": "invalid_longitude_out_of_range",
+      "uri": "stellarium://location?lat=45.5&lon=181.0",
+      "expectedErrorCode": "value_out_of_range"
+    },
+    {
+      "id": "invalid_empty_object",
+      "uri": "stellarium://object/",
+      "expectedErrorCode": "missing_required_parameter"
+    }
+  ]
+}
