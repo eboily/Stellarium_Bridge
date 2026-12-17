@@ -16,6 +16,24 @@ Includes a separate, platform-independent **Draft / Proposed** specification (`s
 
 ---
 
+## Screenshots
+
+| Quick Go | Menu Bar |
+|---|---|
+| <img src="docs/QuickGo.jpg" alt="Quick Go floating panel showing live coordinate parsing and clickable stellarium:// URI" width="460" /> | <img src="docs/BarItemMenu.jpg" alt="Stellarium Bridge menu bar dropdown" width="320" /> |
+
+### Preferences
+
+| Connection & Installation | Coordinate Defaults & Motion |
+|---|---|
+| <img src="docs/Preferences_1.jpg" alt="Preferences: Connection and Stellarium Installation" width="420" /> | <img src="docs/Preferences_2.jpg" alt="Preferences: Coordinate Defaults and Motion" width="420" /> |
+
+| Shortcuts & History | Links & Security |
+|---|---|
+| <img src="docs/Preferences_3.jpg" alt="Preferences: Shortcuts and History" width="420" /> | <img src="docs/Preferences_4.jpg" alt="Preferences: Links, URI Policies, and Scheme Registration Diagnostics" width="420" /> |
+
+---
+
 ## Prerequisites & Compatibility
 
 | Component | Verified Version / Requirement |
@@ -45,6 +63,11 @@ swift test
 ./scripts/package-release.sh
 ```
 This outputs `dist/Stellarium Bridge.app` (ad-hoc signed unless `CODESIGN_IDENTITY` is set; not Apple-notarized). Move `Stellarium Bridge.app` to `/Applications` and launch it once to register `stellarium://` and `stellarium-bridge://` with macOS Launch Services.
+```bash
+cp -R "dist/Stellarium Bridge.app" /Applications/
+open "/Applications/Stellarium Bridge.app"
+````
+
 
 ### 4. CLI Usage
 ```bash
