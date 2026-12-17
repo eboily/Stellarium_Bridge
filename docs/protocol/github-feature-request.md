@@ -40,8 +40,8 @@ Canonical `goto` uses decimal degrees (`ra ∈ [0, 360)`, `dec ∈ [-90, 90]`) w
 
 ## Draft Specification & Reference Bridge
 
-- Formal Draft Specification (`Draft / Proposed`, RFC 2119/8174): `<link-to-docs/protocol/stellarium-uri-proposal.md>`
-- Conformance Test Vectors (JSON): `<link-to-docs/protocol/conformance-vectors.json>`
-- macOS Reference Bridge Implementation (Swift + Remote Control API): `<link-to-repository>`
+- Formal Draft Specification (`Draft / Proposed`, RFC 2119/8174): https://github.com/eboily/Stellarium_Bridge/blob/main/docs/protocol/stellarium-uri-proposal.md
+- Conformance Test Vectors (JSON): https://github.com/eboily/Stellarium_Bridge/blob/main/docs/protocol/conformance-vectors.json
+- macOS Reference Bridge Implementation (Swift + Remote Control API): https://github.com/eboily/Stellarium_Bridge
 
 Feedback on command scope, parameter conventions, and single-instance routing on macOS/Windows/Linux is very welcome!
