@@ -129,7 +129,7 @@ public final class PreferencesStore: ObservableObject {
         self.autoLaunch = defaults.object(forKey: Keys.autoLaunch) as? Bool ?? true
         self.autoExecuteOnShortcut = defaults.object(forKey: Keys.autoExecuteOnShortcut) as? Bool ?? true
         self.verifyPointing = defaults.object(forKey: Keys.verifyPointing) as? Bool ?? true
-        self.bringStellariumToFront = defaults.object(forKey: Keys.bringStellariumToFront) as? Bool ?? false
+        self.bringStellariumToFront = defaults.object(forKey: Keys.bringStellariumToFront) as? Bool ?? true
         self.showDockIcon = defaults.object(forKey: Keys.showDockIcon) as? Bool ?? false
         self.showWelcomeOnStartup = defaults.object(forKey: Keys.showWelcomeOnStartup) as? Bool ?? true
         self.historyEnabled = defaults.object(forKey: Keys.historyEnabled) as? Bool ?? true

@@ -44,9 +44,19 @@ public final class WorkspaceStellariumLauncher: StellariumLaunching {
 
     public func activateStellariumIfRunning(appPath: String) {
         let targetBundleID = Bundle(url: URL(fileURLWithPath: appPath))?.bundleIdentifier ?? "org.stellarium.Stellarium"
-        if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == targetBundleID || $0.bundleURL?.path == appPath }) {
+        let runningApp = NSWorkspace.shared.runningApplications.first {
+            $0.bundleIdentifier == targetBundleID || $0.bundleURL?.path == appPath
+        }
+        if let app = runningApp {
+            app.unhide()
             app.activate(options: [.activateAllWindows])
         }
+
+        let bundleURL = runningApp?.bundleURL ?? URL(fileURLWithPath: appPath)
+        guard FileManager.default.fileExists(atPath: bundleURL.path) else { return }
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = true
+        NSWorkspace.shared.openApplication(at: bundleURL, configuration: config) { _, _ in }
     }
 
     public func discoverInstalledStellariumBundles() -> [URL] {

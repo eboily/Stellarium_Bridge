@@ -383,7 +383,8 @@ public final class BridgeAppModel: ObservableObject {
                 fovDegrees: cmd.fovDegrees,
                 summary: cmd.label ?? cmd.coordinate.formattedSexagesimalPair(),
                 canonicalURI: uri,
-                showHUD: true
+                showHUD: true,
+                bringToFront: true
             )
 
         case let .object(cmd):
@@ -394,15 +395,14 @@ public final class BridgeAppModel: ObservableObject {
                 guard let self else { return }
                 defer { self.isNavigating = false }
                 do {
-                    let client = try await ensureStellariumReady(forceActivate: preferences.bringStellariumToFront)
+                    let client = try await ensureStellariumReady(forceActivate: true)
+                    launcher.activateStellariumIfRunning(appPath: preferences.stellariumAppPath)
                     let objMode = ObjectSelectionMode(rawValue: cmd.mode.rawValue) ?? .center
                     try await client.focusObject(name: cmd.name, mode: objMode)
                     if let fov = cmd.fovDegrees {
                         try await client.setFOV(degrees: fov)
                     }
-                    if preferences.bringStellariumToFront {
-                        launcher.activateStellariumIfRunning(appPath: preferences.stellariumAppPath)
-                    }
+                    launcher.activateStellariumIfRunning(appPath: preferences.stellariumAppPath)
                     let uri = uriSerializer.serialize(.object(cmd))
                     recordHistory(commandName: "object", summary: cmd.name, coordinate: nil, canonicalURI: uri)
                     statusMessage = "Focused '\(cmd.name)'."
@@ -478,17 +478,22 @@ public final class BridgeAppModel: ObservableObject {
         fovDegrees: Double?,
         summary: String,
         canonicalURI: String,
-        showHUD: Bool
+        showHUD: Bool,
+        bringToFront: Bool? = nil
     ) {
         activeTask?.cancel()
         isNavigating = true
         statusMessage = "Navigating to \(coordinate.formattedSexagesimalPair())…"
+        let shouldBringToFront = bringToFront ?? preferences.bringStellariumToFront
 
         activeTask = Task { [weak self] in
             guard let self else { return }
             defer { self.isNavigating = false }
             do {
-                let client = try await ensureStellariumReady(forceActivate: preferences.bringStellariumToFront)
+                let client = try await ensureStellariumReady(forceActivate: shouldBringToFront)
+                if shouldBringToFront {
+                    launcher.activateStellariumIfRunning(appPath: preferences.stellariumAppPath)
+                }
                 let navigator = StellariumNavigator(client: client)
                 let result = try await navigator.navigate(
                     to: coordinate,
@@ -498,7 +503,7 @@ public final class BridgeAppModel: ObservableObject {
                     settleDelayNanoseconds: preferences.verifyPointing ? 800_000_000 : 0
                 )
 
-                if preferences.bringStellariumToFront {
+                if shouldBringToFront {
                     launcher.activateStellariumIfRunning(appPath: preferences.stellariumAppPath)
                 }
 
@@ -540,6 +545,9 @@ public final class BridgeAppModel: ObservableObject {
         do {
             let status = try await client.getStatus()
             connectionState = .connected(fov: status.view?.fov)
+            if forceActivate {
+                launcher.activateStellariumIfRunning(appPath: preferences.stellariumAppPath)
+            }
             return client
         } catch let err as StellariumClientError {
             if case .authenticationRequired = err { throw err }

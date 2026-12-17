@@ -300,4 +300,31 @@ final class BridgeAppModelTests: XCTestCase {
         XCTAssertNotNil(model.resolvedCandidate)
         XCTAssertNil(model.canonicalURIForResolved)
     }
+
+    func testOpeningGotoObjectAndLaunchURIsBringsStellariumToFront() async throws {
+        let (model, _, launcher, transport, _) = makeModel()
+        XCTAssertTrue(model.preferences.bringStellariumToFront)
+
+        // Even if the user turned off bringStellariumToFront for Quick Go, opening a link brings Stellarium to the front
+        model.preferences.bringStellariumToFront = false
+
+        let gotoURL = URL(string: "stellarium://goto?ra=35.125&dec=57.13333333&frame=j2000")!
+        model.handleIncomingURL(gotoURL, now: Date(timeIntervalSince1970: 5000))
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertTrue(transport.recordedPaths.contains("/api/main/focus"))
+        let callsAfterGoto = launcher.activateCalls
+        XCTAssertGreaterThan(callsAfterGoto, 0)
+
+        let objURL = URL(string: "stellarium://object/M31")!
+        model.handleIncomingURL(objURL, now: Date(timeIntervalSince1970: 5001))
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertTrue(transport.recordedPaths.contains("/api/objects/find"))
+        let callsAfterObject = launcher.activateCalls
+        XCTAssertGreaterThan(callsAfterObject, callsAfterGoto)
+
+        let launchURL = URL(string: "stellarium://launch")!
+        model.handleIncomingURL(launchURL, now: Date(timeIntervalSince1970: 5002))
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertGreaterThan(launcher.activateCalls, callsAfterObject)
+    }
 }
