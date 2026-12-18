@@ -1,10 +1,8 @@
-# Feature Request: Native `stellarium://` Custom URI Scheme Support for Stellarium Desktop
+# Idea: Native `stellarium://` Custom URI Scheme Support for Stellarium Desktop
 
-> **Note:** Draft prepared for upstream review on `Stellarium/stellarium` Issues or Discussions. Not yet posted.
+## Problem & Motivation
 
-## Problem Statement
-
-When working across Stellarium Desktop, observing logs (Markdown/HTML), FITS viewers, SIMBAD, and astronomical papers, users must manually copy and split RA/Dec coordinates or type object names into Stellarium's Search dialog. While Stellarium Desktop has an excellent Remote Control HTTP plugin and `.ssc` script associations, it currently lacks a native desktop URI scheme (`stellarium://`) for one-click deep links from external documents and tools.
+When working across Stellarium Desktop, Markdown/HTML observing logs, FITS viewers, SIMBAD, and astronomical papers, users have no clickable desktop link to open a sky position or catalog object directly in Stellarium Desktop. Stellarium already has the Remote Control HTTP plugin and `.ssc` script associations, which work well when Stellarium is running and HTTP is enabled, and IVOA SAMP serves live runtime VO messaging—but stateless links in documents and web tools still require manual copy/paste.
 
 ## Proposed User Workflow
 
@@ -15,33 +13,36 @@ Clicking or invoking a link such as:
 - `stellarium://object/C%2F2023%20A3`
 - `stellarium://launch`
 
-launches Stellarium Desktop (or forwards to the running instance) and centers the sky view on the requested J2000/ICRS position or catalog object without requiring users to enable an HTTP server or write `.ssc` scripts.
+launches Stellarium Desktop (or forwards to the running instance) and centers the view on the requested position or object without requiring an HTTP server or `.ssc` scripting.
 
 ## Minimal Proposed v1 Scope
 
-Keep the portable baseline intentionally small and deterministic:
+To keep an initial native implementation small and low-risk, I suggest limiting v1 strictly to three read-only / view commands:
 1. `stellarium://goto?ra=<deg>&dec=<deg>[&frame=j2000|icrs][&fov=<deg>][&name=<label>]`
-2. `stellarium://object/<percent-encoded-name>[?mode=center|zoom|mark&fov=<deg>]` (also accepting `?name=...`)
+2. `stellarium://object/<percent-encoded-name>[?mode=center|zoom|mark&fov=<deg>]` (and optionally `?name=...`)
 3. `stellarium://launch`
 
-Canonical `goto` uses decimal degrees (`ra ∈ [0, 360)`, `dec ∈ [-90, 90]`) with fixed `j2000` default frame semantics and explicit vertical `fov` in degrees, independent of locale or user preferences.
+- Canonical `goto` uses decimal degrees (`ra ∈ [0, 360)`, `dec ∈ [-90, 90]`), a fixed `j2000` default frame (independent of locale or user settings), and vertical `fov` in degrees.
+- State-changing commands (`time`, `location`) are intentionally left out of v1 (or can be cut completely if maintainers prefer), and clipboard conveniences stay outside the portable scheme.
 
-## Security & Compatibility Considerations
+## Open Questions for Maintainers
 
-- Strict allowlist of commands and parameters; no arbitrary `.ssc` scripting, shell execution, file access, or network overrides via URIs.
-- Single-pass RFC 3986 percent-decoding (`+` is never converted to space in query strings); rejection of duplicate parameters, fragments, userinfo/ports, and out-of-range values.
-- Backward-compatible with existing Stellarium installations: does not alter `.ssc` handling or Remote Control behavior.
+1. **Slew behavior:** Should `stellarium://goto` default to smooth slewing (`StelMovementMgr::moveToJ2000`), or should an optional `transition=instant|smooth` parameter be supported?
+2. **Object path vs. query:** Is `stellarium://object/<name>` (with `/` encoded as `%2F`, e.g. `C%2F2023%20A3`) preferred over `stellarium://object?name=...`, or should both be accepted?
+3. **Selection state:** When `stellarium://goto?...` is invoked while another object is already selected, should Stellarium clear the prior selection before moving?
+4. **Single-instance routing:** Which IPC pattern best fits Stellarium across platforms when an instance is already open (e.g., `QFileOpenEvent` on macOS, `QLocalSocket` / Windows registry or MSIX, `.desktop` `x-scheme-handler/stellarium` on Linux)?
 
-## Native Implementation Outline (C++ / Qt)
+## Security, Compatibility & Scheme Ownership
 
-- Add a standalone typed `StelUriHandler` parser/validator backed by `conformance-vectors.json`.
-- Forward incoming URIs from OS handlers (macOS `CFBundleURLTypes` / `QFileOpenEvent`, Windows registry protocol, Linux `.desktop` `x-scheme-handler/stellarium`) to the running instance via `QLocalSocket` or queue them during startup.
-- Dispatch directly to `StelMovementMgr::moveToJ2000`, `StelObjectMgr`, and `StelCore` without requiring the Remote Control plugin.
+- **Strict allowlist:** No `.ssc` script execution, shell commands, file paths, or network/endpoint overrides via URIs.
+- **Deterministic parsing:** Single-pass RFC 3986 percent-decoding (`+` is never converted to space in query strings); reject duplicate parameters, fragments, userinfo/ports, unknown parameters, and out-of-range values.
+- **Zero Remote Control dependency:** A native C++/Qt dispatcher (`StelUriHandler`) would route directly to `StelMovementMgr::moveToJ2000`, `StelObjectMgr`, and `StelCore`—keeping Remote Control disabled by default and preserving existing `.ssc` handling.
+- **Reference bridge & scheme ownership:** I built an independent open-source macOS reference bridge (*Stellarium Bridge*, tested against Stellarium 26.3.0 via Remote Control) to validate the UX and test vectors. It does not claim ownership of `stellarium://`, no IANA registration has been filed, and the bridge is designed to yield cleanly if Stellarium adds native support.
 
-## Draft Specification & Reference Bridge
+## Draft Spec, Conformance Vectors & Reference Bridge
 
-- Formal Draft Specification (`Draft / Proposed`, RFC 2119/8174): https://github.com/eboily/Stellarium_Bridge/blob/main/docs/protocol/stellarium-uri-proposal.md
-- Conformance Test Vectors (JSON): https://github.com/eboily/Stellarium_Bridge/blob/main/docs/protocol/conformance-vectors.json
-- macOS Reference Bridge Implementation (Swift + Remote Control API): https://github.com/eboily/Stellarium_Bridge
+- Draft Specification (`Draft / Proposed`, RFC 2119/8174): https://github.com/eboily/Stellarium_Bridge/blob/main/docs/protocol/stellarium-uri-proposal.md
+- Machine-readable Conformance Vectors (JSON, reusable in QtTest/C++): https://github.com/eboily/Stellarium_Bridge/blob/main/docs/protocol/conformance-vectors.json
+- macOS Reference Bridge Implementation: https://github.com/eboily/Stellarium_Bridge
 
-Feedback on command scope, parameter conventions, and single-instance routing on macOS/Windows/Linux is very welcome!
+If this direction looks useful, I would be happy to refine the spec based on your feedback and, once scope is agreed, follow `CONTRIBUTING.md` to open a tracked issue or a minimal C++/Qt PR.
